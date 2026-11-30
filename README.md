@@ -96,37 +96,32 @@ Make sure the following are installed:
 
 1. Clone the Repository
 
-git clone https://github.com/saiSneha-bot/College-Placement-Management-System.git
-
-cd College-Placement-Management-System
+    git clone https://github.com/saiSneha-bot/College-Placement-Management-System.git
+    cd College-Placement-Management-System
 
 2. Set Up the Backend
+        cd backend
+        npm install
 
-cd backend
-npm install
+    Create a ".env" file inside the "backend" folder and configure your environment variables:
 
-Create a ".env" file inside the "backend" folder and configure your environment variables:
+        PORT=5000
+        DATABASE_URL=your_postgresql_connection_string
+        JWT_SECRET=your_secret_key
 
-PORT=5000
-DATABASE_URL=your_postgresql_connection_string
-JWT_SECRET=your_secret_key
+    Use your own database credentials and secret values. Never upload your ".env" file to GitHub.
 
-Use your own database credentials and secret values. Never upload your ".env" file to GitHub.
-
-Start the backend:
-
-npm run dev
+    Start the backend:
+        npm run dev
 
 3. Set Up the Frontend
+    
+    Open another terminal:
+        cd frontend
+        npm install
 
-Open another terminal:
-
-cd frontend
-npm install
-
-Start the frontend:
-
-npm run dev
+    Start the frontend:
+        npm run dev
 
 Open the local URL displayed in your terminal to access the application.
 
@@ -166,6 +161,3 @@ This project was developed as a full-stack application to explore practical conc
 ---
 
 ⭐ If you find this project interesting, feel free to explore the repository!
-=======
-# College-Placement-Management-System
->>>>>>> 4f9fb143dee9a0d4b6402823b008da4f98f7a611
