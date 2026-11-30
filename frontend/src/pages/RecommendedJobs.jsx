@@ -7,11 +7,11 @@ function RecommendedJobs() {
 
     useEffect(() =>  {
         fetchRecommendedJobs();
-    });
+    }, []);
 
     const fetchRecommendedJobs = async() => {
         try{
-            const res = await api.get("/Job/recommended-jobs");
+            const res = await api.get("/Job/match-score");
             setJobs(res.data);
         }
         catch(error){
@@ -33,6 +33,16 @@ function RecommendedJobs() {
                         <div key={job.job_id} className="card p-3 mb-2">
                             <h4>{job.title}</h4>
                             <p>{job.description}</p>
+                            <p><strong>Match Score:</strong> {job.match_score}%</p>
+
+                            <p>
+                                <strong>Matching Skills:</strong>{" "}
+                                {job.matching_skills.length > 0 ? job.matching_skills.join(", ") : "No matching skills"} </p>
+
+                            <p>
+                                <strong>Missing Skills:</strong>{" "}
+                                {job.missing_skills.length > 0  ? job.missing_skills.join(", "): "No missing skills"}
+                            </p>
                         </div>
                     ))
                 )}

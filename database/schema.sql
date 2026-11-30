@@ -1,6 +1,6 @@
 CREATE TABLE Student(
     student_id SERIAL PRIMARY KEY,
-    name VARCHAR(100);
+    name VARCHAR(100),
     email VARCHAR(100) UNIQUE,
     password VARCHAR(255) NOT NULL,
     branch VARCHAR(50),
@@ -22,7 +22,7 @@ CREATE TABLE Job(
     title VARCHAR(100) NOT NULL,
     description TEXT,
     min_cgpa DECIMAL(3, 2),
-    package VARCHAR(50);
+    package VARCHAR(50),
     FOREIGN KEY (company_id) REFERENCES Company(company_id)
 );
 

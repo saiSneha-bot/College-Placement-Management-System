@@ -83,8 +83,113 @@ router.delete('/:id', authMiddleware, authorizeRoles('company'), async(req, res)
     }
 });
 
+router.get(
+    "/match-score",
+    authMiddleware,
+    authorizeRoles("student"),
+    async (req, res) => {
+        try {
+            const student_id = req.user.student_id;
 
+            const studentResult = await pool.query(
+                `SELECT skills, resume_text
+                 FROM Student
+                 WHERE student_id = $1`,
+                [student_id]
+            );
 
+            if (studentResult.rows.length === 0) {
+                return res.status(404).json({
+                    message: "Student not found"
+                });
+            }
 
+            const student = studentResult.rows[0];
+
+            const studentText = (
+                (student.skills || "") + " " +
+                (student.resume_text || "")
+            ).toLowerCase();
+
+            const skillList = [
+                "python",
+                "java",
+                "javascript",
+                "c++",
+                "c",
+                "react",
+                "node.js",
+                "express",
+                "sql",
+                "postgresql",
+                "mysql",
+                "mongodb",
+                "html",
+                "css",
+                "rest api",
+                "git",
+                "github",
+                "machine learning",
+                "data analysis",
+                "tensorflow",
+                "docker",
+                "cloud computing"
+            ];
+
+            const jobsResult = await pool.query(
+                `SELECT job_id, title, description,
+                        min_cgpa, package
+                 FROM Job
+                 ORDER BY job_id DESC`
+            );
+
+            const recommendations = jobsResult.rows.map(job => {
+                const jobText = (
+                    (job.title || "") + " " +
+                    (job.description || "")
+                ).toLowerCase();
+
+                const requiredSkills = skillList.filter(skill =>
+                    jobText.includes(skill)
+                );
+
+                const matchingSkills = requiredSkills.filter(skill =>
+                    studentText.includes(skill)
+                );
+
+                const missingSkills = requiredSkills.filter(skill =>
+                    !studentText.includes(skill)
+                );
+
+                const matchScore = requiredSkills.length === 0
+                    ? 0
+                    : Math.round(
+                        (matchingSkills.length /
+                         requiredSkills.length) * 100
+                    );
+
+                return {
+                    ...job,
+                    match_score: matchScore,
+                    matching_skills: matchingSkills,
+                    missing_skills: missingSkills
+                };
+            });
+
+            recommendations.sort(
+                (a, b) => b.match_score - a.match_score
+            );
+
+            res.json(recommendations);
+
+        } catch (error) {
+            console.log("MATCH SCORE ERROR:", error);
+
+            res.status(500).json({
+                error: error.message
+            });
+        }
+    }
+);
 module.exports = router;
 

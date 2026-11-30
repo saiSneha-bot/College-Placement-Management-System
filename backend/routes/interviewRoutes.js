@@ -4,19 +4,37 @@ const pool = require("../config/db");
 const authMiddleware = require("../middleware/authMiddleware");
 const authorizeRoles = require("../middleware/roleMiddleware");
 
-router.post("/schedule", authMiddleware, authorizeRoles("company"), async(req, res) =>  {
-    try{
+
+router.post("/schedule", authMiddleware, authorizeRoles("company"), async(req, res) => {
+    try {
         const { application_id, interview_date, meeting_link } = req.body;
+
         const formattedDate = new Date(interview_date);
-        const result = await pool.query(`INSERT INTO Interview(application_id, interview_date, meeting_link) VALUES ($1, $2, $3) RETURNING *`, [application_id, formattedDate, meeting_link]);
-        res.json({message : "Interview scheduled", interview : result.rows[0]});
-    }
-    catch(error){
-        console.log("FULL ERROR : ", error);
-        res.status(500).json({error : error.message });
+
+        // Save interview details
+        const result = await pool.query(
+            `INSERT INTO Interview(application_id, interview_date, meeting_link)
+             VALUES ($1, $2, $3)
+             RETURNING *`,
+            [application_id, formattedDate, meeting_link]
+        );
+        
+        await pool.query(
+            `INSERT INTO ApplicationTimeline(application_id, status)
+             VALUES ($1, $2)`,
+            [application_id, "Interview Scheduled"]
+        );
+
+        res.json({
+            message: "Interview scheduled successfully",
+            interview: result.rows[0]
+        });
+
+    } catch(error) {
+        console.log("FULL ERROR:", error);
+        res.status(500).json({ error: error.message });
     }
 });
-
 
 router.get("/my-interviews", authMiddleware, authorizeRoles("student"), async(req, res) =>  {
     try{
