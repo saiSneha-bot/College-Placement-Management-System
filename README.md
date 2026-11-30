@@ -166,3 +166,6 @@ This project was developed as a full-stack application to explore practical conc
 ---
 
 ⭐ If you find this project interesting, feel free to explore the repository!
+=======
+# College-Placement-Management-System
+>>>>>>> 4f9fb143dee9a0d4b6402823b008da4f98f7a611
